@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחשב העל - חדר בריחה AI</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0d0221;
+            color: #fff;
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(25, 10, 50, 0.85);
+            border: 2px solid #ff007f;
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.4);
+            border-radius: 20px;
+            padding: 30px;
+            box-sizing: border-box;
+            margin-top: 30px;
+        }
+
+        h1 {
+            color: #ff007f;
+            text-shadow: 0 0 15px #ff007f;
+            text-align: center;
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #00ffff;
+            text-shadow: 0 0 8px #00ffff;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        /* עיצוב אזור הקודים (שלב 1) */
+        .code-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .station-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .station-row label {
+            font-size: 1.1rem;
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .station-row input {
+            width: 50%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ff007f;
+            background: #020c1b;
+            color: #fff;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .station-row input:focus {
+            outline: none;
+            box-shadow: 0 0 10px #ff007f;
+        }
+
+        /* עיצוב השאלות (שלב 2) - מוסתר בהתחלה */
+        #quiz-section {
+            display: none;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: #ff007f;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.2);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .options {
+            display: flex;
+            gap: 20px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #e0e0e0;
+        }
+
+        .option-label input {
+            accent-color: #ff007f;
+            width: 18px;
+            height: 18px;
+        }
+
+        /* כפתורים */
+        button.action-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ff007f;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff007f;
+            transition: 0.3s ease;
+            margin-top: 15px;
+        }
+
+        button.action-btn:hover {
+            background: #00ffff;
+            color: #0d0221;
+            box-shadow: 0 0 20px #00ffff;
+        }
+
+        /* תיבת תוצאות */
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .success {
+            background: rgba(0, 255, 102, 0.15);
+            border: 2px solid #00ff66;
+            color: #00ff66;
+            text-shadow: 0 0 10px #00ff66;
+        }
+
+        .error {
+            background: rgba(255, 51, 51, 0.15);
+            border: 2px solid #ff3333;
+            color: #ff3333;
+            text-shadow: 0 0 10px #ff3333;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="lock-section">
+            <h1>🔐 עמדת אימות קודים ראשית</h1>
+            <div class="instructions">הזינו את הקודים הסודיים שקיבלתם מיהל כדי לפתוח את מחשב העל!</div>
+            
+            <div class="code-group">
+                <div class="station-row">
+                    <label>תחנה 1:</label>
+                    <input type="text" id="code1" placeholder="קוד תחנה 1">
+                </div>
+                <div class="station-row">
+                    <label>תחנה 2:</label>
+                    <input type="text" id="code2" placeholder="קוד תחנה 2">
+                </div>
+                <div class="station-row">
+                    <label>תחנה 3:</label>
+                    <input type="text" id="code3" placeholder="קוד תחנה 3">
+                </div>
+                <div class="station-row">
+                    <label>תחנה 4:</label>
+                    <input type="text" id="code4" placeholder="קוד תחנה 4">
+                </div>
+                <div class="station-row">
+                    <label>תחנה 5 (טלפון):</label>
+                    <input type="text" id="code5" placeholder="קוד משימת טלפון">
+                </div>
+            </div>
+
+            <button type="button" class="action-btn" onclick="unlockSystem()">פרוץ מערכת ואמת קודים 🔓</button>
+            <div id="lock-result" class="result-box"></div>
+        </div>
+
+        <div id="quiz-section">
+            <h1>🤖 אתגר הבינה המלאכותית</h1>
+            <div class="instructions">המערכת נפתחה! ענו נכון על כל השאלות כדי לסיים את חדר הבריחה!</div>
+
+            <form id="quizForm" onsubmit="checkAnswers(event)">
+                <div class="question-card">
+                    <div class="question-text">1. בינה מלאכותית (AI) מסוגלת להרגיש רגשות אמיתיים כמו עצב, שמחה או עלבון.</div>
+                    <div class="options">
+                        <label class="option-label"><input type="radio" name="q1" value="yes" required> נכון</label>
+                        <label class="option-label"><input type="radio" name="q1" value="no"> לא נכון</label>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text">2. כשמבקשים מבינה מלאכותית לכתוב משהו או לצייר תמונה, הפקודה שאנחנו כותבים לה נקראת "פרומפט" (Prompt).</div>
+                    <div class="options">
+                        <label class="option-label"><input type="radio" name="q2" value="yes" required> נכון</label>
+                        <label class="option-label"><input type="radio" name="q2" value="no"> לא נכון</label>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text">3. בינה מלאכותית יודעת הכל ולכן היא אף פעם לא טועה או ממציאה עובדות.</div>
+                    <div class="options">
+                        <label class="option-label"><input type="radio" name="q3" value="yes" required> נכון</label>
+                        <label class="option-label"><input type="radio" name="q3" value="no"> לא נכון</label>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text">4. מחשבים ובינה מלאכותית מדברים בינם לבין עצמם בשפה המורכבת רק מהספרות 0 ו-1 (קוד בינארי).</div>
+                    <div class="options">
+                        <label class="option-label"><input type="radio" name="q4" value="yes" required> נכון</label>
+                        <label class="option-label"><input type="radio" name="q4" value="no"> לא נכון</label>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text">5. בינה מלאכותית יכולה ללמוד לבד מתוך מידע ודוגמאות שנותנים לה, בלי שמתכנת יכתוב לה פקודה לכל צעד.</div>
+                    <div class="options">
+                        <label class="option-label"><input type="radio" name="q5" value="yes" required> נכון</label>
+                        <label class="option-label"><input type="radio" name="q5" value="no"> לא נכון</label>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text">6. רובוטים עם בינה מלאכותית הולכים להשתלט על העולם בעוד שנה ולנעול את כל בני האדם בבתים.</div>
+                    <div class="options">
+                        <label class="option-label"><input type="radio" name="q6" value="yes" required> נכון</label>
+                        <label class="option-label"><input type="radio" name="q6" value="no"> לא נכון</label>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text">7. כדי לקבל מה-AI את התוצאה הכי טובה, עדיף לכתוב פרומפט קצר של מילה אחת בלבד ולא לפרט.</div>
+                    <div class="options">
+                        <label class="option-label"><input type="radio" name="q7" value="yes" required> נכון</label>
+                        <label class="option-label"><input type="radio" name="q7" value="no"> לא נכון</label>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text">8. בינה מלאכותית יכולה להחליף לגמרי את היצירתיות, המחשבה והדמיון של בני האדם.</div>
+                    <div class="options">
+                        <label class="option-label"><input type="radio" name="q8" value="yes" required> נכון</label>
+                        <label class="option-label"><input type="radio" name="q8" value="no"> לא נכון</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="action-btn">בדיקת תשובות סופית 🔐</button>
+            </form>
+
+            <div id="quiz-result" class="result-box"></div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+  נבנה ועוצב על ידי יהל סולומון -
+    </div>
+
+    <script>
+        // הקודים הסודיים של יהל לאימות התחנות
+        const correctStationCodes = {
+            c1: "1234",
+            c2: "2346",
+            c3: "8898",
+            c4: "6570",
+            c5: "5555"  // כאן שיניתי לקוד מספרי זמני - את יכולה להחליף לכל מספר שבא לך!
+        };
+
+        // פונקציה לפתיחת המערכת (שלב 1)
+        function unlockSystem() {
+            const code1 = document.getElementById("code1").value.trim();
+            const code2 = document.getElementById("code2").value.trim();
+            const code3 = document.getElementById("code3").value.trim();
+            const code4 = document.getElementById("code4").value.trim();
+            const code5 = document.getElementById("code5").value.trim();
+            const lockResult = document.getElementById("lock-result");
+
+            // בדיקה אם כל הקודים תואמים בדיוק
+            if (code1 === correctStationCodes.c1 &&
+                code2 === correctStationCodes.c2 &&
+                code3 === correctStationCodes.c3 &&
+                code4 === correctStationCodes.c4 &&
+                code5 === correctStationCodes.c5) {
+                
+                // העלמת מסך הנעילה והצגת החידון
+                document.getElementById("lock-section").style.display = "none";
+                document.getElementById("quiz-section").style.display = "block";
+                window.scrollTo(0, 0); // מקפיץ את העמוד ללמעלה
+            } else {
+                lockResult.style.display = "block";
+                lockResult.innerHTML = "❌ גישה נדחתה! חלק מהקודים שהזנתם שגויים. עבדו יחד ונסו שוב.";
+                lockResult.className = "result-box error";
+            }
+        }
+
+        // תשובות נכונות לחידון (yes = נכון, no = לא נכון)
+        const correctAnswers = {
+            q1: "no",
+            q2: "yes",
+            q3: "no",
+            q4: "yes",
+            q5: "yes",
+            q6: "no",
+            q7: "no",
+            q8: "no"
+        };
+
+        // פונקציה לבדיקת החידון (שלב 2)
+        function checkAnswers(event) {
+            event.preventDefault();
+            
+            const form = document.getElementById("quizForm");
+            const quizResult = document.getElementById("quiz-result");
+            let allCorrect = true;
+
+            for (let i = 1; i <= 8; i++) {
+                const selected = form.elements["q" + i].value;
+                if (selected !== correctAnswers["q" + i]) {
+                    allCorrect = false;
+                    break;
+                }
+            }
+
+            quizResult.style.display = "block";
+            if (allCorrect) {
+                quizResult.innerHTML = "🔓 אבטחת מחשב העל הוסרה לחלוטין! עניתם נכון על כל השאלות! <br><br> רוצו מהר ליהל לקבלת אישור סופי וניצחון במשחק! 🚀🏆";
+                quizResult.className = "result-box success";
+            } else {
+                quizResult.innerHTML = "❌ חלק מתשובות ה-AI שגויות! <br> אל תוותרו, בדקו שוב את השאלות ביחד כצוות.";
+                quizResult.className = "result-box error";
+            }
+        }
+    </script>
+
+</body>
+</html>
